@@ -3,7 +3,7 @@ import mdx from "@astrojs/mdx";
 import node from "@astrojs/node";
 import sentry from "@sentry/astro";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, envField, fontProviders } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 
 export default defineConfig({
 	site: "https://kasperinvest.dk",
@@ -34,19 +34,17 @@ export default defineConfig({
 			}),
 		},
 	},
-	fonts: [
-		{
-			provider: fontProviders.fontsource(),
-			name: "Inter",
-			cssVariable: "--font-inter",
-		},
-	],
+
+	build: { inlineStylesheets: "never" },
 	vite: {
+		build: { assetsInlineLimit: 0 },
 		plugins: [tailwindcss()],
 	},
 	security: {
 		csp: {
+			styleDirective: { resources: ["'self'", "https://fonts.bunny.net"] },
 			directives: [
+				"font-src 'self' https://fonts.bunny.net",
 				"default-src 'self'",
 				"img-src 'self' https://i.ytimg.com https://img.youtube.com https://*.convex.cloud https://adtraction.com data:",
 				"frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",

@@ -1,5 +1,4 @@
 ---
-import { Font } from "astro:assets";
 import WebVitals from "@/components/WebVitals.astro";
 import "@/styles/globals.css";
 
@@ -61,7 +60,8 @@ const jsonLd = {
 <html lang="da" class="scroll-pt-20 font-sans antialiased text-gray-950 dark:bg-gray-950 dark:text-white">
 	<head>
 		<meta charset="utf-8" />
-		<Font cssVariable="--font-inter" preload />
+		<link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+		<link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<meta name="viewport" content="width=device-width" />

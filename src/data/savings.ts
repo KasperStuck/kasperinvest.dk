@@ -27,10 +27,31 @@ export type Category = {
 
 type CategoryDef = Omit<Category, "providers">;
 
-function buildProvider(p: AffiliateProgram): Provider {
+// Adtraction still lists the retiring product programmes alongside the combined one.
+const retiredTjenestetorvet = new Set(["1994034379", "1994034027", "1994032440"]);
+const tjenestetorvetTracking = "https://go.adt212.net/t/t?a=2113747293&as=2056026217&t=2&tk=1";
+const tjenestetorvetProducts = new Map([
+	["el", "stroem"],
+	["mobil", "mobilabonnement"],
+	["internet", "bredbaand"],
+]);
+
+function buildProvider(p: AffiliateProgram, category: string): Provider | null {
+	let url = p.trackingUrl ?? p.url;
+	let name = p.name;
+	if (p.network === "adtraction") {
+		if (retiredTjenestetorvet.has(p.externalId)) return null;
+		if (p.externalId === "2113747290") {
+			// The default link always opens electricity, even on mobile and broadband pages.
+			const product = tjenestetorvetProducts.get(category);
+			if (!product || p.trackingUrl !== tjenestetorvetTracking) return null;
+			url = `${p.trackingUrl}&url=https://tjenestetorvet.dk/${product}/`;
+			name = "Tjenestetorvet";
+		}
+	}
 	return {
-		name: p.name,
-		url: p.trackingUrl ?? p.url,
+		name,
+		url,
 		logoUrl: p.logoUrl,
 		network: p.network,
 		externalId: p.externalId,
@@ -101,11 +122,13 @@ const categoryDefs: Record<string, CategoryDef> = {
 export async function getSavingsCategories(): Promise<Category[]> {
 	const programs = await convex.query(api.affiliatePrograms.listApproved, { market: "DK" });
 
-	const grouped = new Map<string, AffiliateProgram[]>();
+	const grouped = new Map<string, Provider[]>();
 	for (const p of programs) {
 		for (const cat of p.savingsCategories) {
+			const provider = buildProvider(p, cat);
+			if (!provider) continue;
 			const list = grouped.get(cat) ?? [];
-			list.push(p);
+			list.push(provider);
 			grouped.set(cat, list);
 		}
 	}
@@ -113,9 +136,7 @@ export async function getSavingsCategories(): Promise<Category[]> {
 	return Object.entries(categoryDefs)
 		.map(([, def]) => {
 			const matched = grouped.get(def.id) ?? [];
-			const providers = matched
-				.map(buildProvider)
-				.sort((a, b) => a.name.localeCompare(b.name, "da"));
+			const providers = matched.sort((a, b) => a.name.localeCompare(b.name, "da"));
 			return { ...def, providers };
 		})
 		.filter((c) => c.providers.length > 0);
